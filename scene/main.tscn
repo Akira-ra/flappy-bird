@@ -1,0 +1,125 @@
+[gd_scene load_steps=12 format=3 uid="uid://wx0r72g7gs50"]
+
+[ext_resource type="Texture2D" uid="uid://cgj0s6pvc30bx" path="res://assets/bg.png" id="1_itxqv"]
+[ext_resource type="Script" uid="uid://guq1yecoxows" path="res://scene/main.gd" id="1_v0l8b"]
+[ext_resource type="Texture2D" uid="uid://bm1kg44wf7rag" path="res://assets/ground.png" id="3_brvut"]
+[ext_resource type="PackedScene" uid="uid://d2aolowmysekj" path="res://scene/bird.tscn" id="3_wp4xf"]
+[ext_resource type="Texture2D" uid="uid://djw240vhnp8r1" path="res://assets/restart.png" id="4_0ha60"]
+
+[sub_resource type="LabelSettings" id="LabelSettings_4j5ol"]
+font_size = 50
+outline_size = 4
+outline_color = Color(0, 0, 0, 1)
+
+[sub_resource type="LabelSettings" id="LabelSettings_p1hux"]
+font_size = 40
+outline_size = 4
+outline_color = Color(0, 0, 0, 1)
+
+[sub_resource type="LabelSettings" id="LabelSettings_of57s"]
+font_size = 20
+outline_size = 2
+outline_color = Color(0, 0, 0, 1)
+
+[sub_resource type="LabelSettings" id="LabelSettings_b5f6u"]
+font_size = 50
+outline_size = 4
+outline_color = Color(0, 0, 0, 1)
+
+[sub_resource type="WorldBoundaryShape2D" id="WorldBoundaryShape2D_0ha60"]
+distance = -602.0
+
+[sub_resource type="WorldBoundaryShape2D" id="WorldBoundaryShape2D_4j5ol"]
+distance = 1.9999983
+
+[node name="Main" type="Node"]
+script = ExtResource("1_v0l8b")
+
+[node name="Background" type="Parallax2D" parent="."]
+repeat_size = Vector2(864, 0)
+
+[node name="Sprite2D" type="Sprite2D" parent="Background"]
+texture = ExtResource("1_itxqv")
+centered = false
+
+[node name="PipeContainer" type="Node" parent="."]
+
+[node name="Ground" type="Parallax2D" parent="."]
+repeat_size = Vector2(864, 0)
+
+[node name="Sprite2D" type="Sprite2D" parent="Ground"]
+position = Vector2(0, 600)
+texture = ExtResource("3_brvut")
+centered = false
+
+[node name="CanvasLayer" type="CanvasLayer" parent="."]
+
+[node name="StartLabel" type="Label" parent="CanvasLayer"]
+offset_left = 171.0
+offset_top = 279.0
+offset_right = 727.0
+offset_bottom = 348.0
+text = "Click to start the game!"
+label_settings = SubResource("LabelSettings_4j5ol")
+
+[node name="GameOverLabel" type="Label" parent="CanvasLayer"]
+offset_left = 199.0
+offset_top = 256.0
+offset_right = 687.0
+offset_bottom = 369.0
+text = "You died!
+Your score:"
+label_settings = SubResource("LabelSettings_p1hux")
+horizontal_alignment = 1
+
+[node name="RestartButton" type="Button" parent="CanvasLayer"]
+offset_left = 379.0
+offset_top = 382.0
+offset_right = 507.0
+offset_bottom = 432.0
+icon = ExtResource("4_0ha60")
+
+[node name="HighscoreLabel" type="Label" parent="CanvasLayer"]
+offset_left = 11.0
+offset_top = 727.0
+offset_right = 263.0
+offset_bottom = 755.0
+text = "Highscore: 0"
+label_settings = SubResource("LabelSettings_of57s")
+
+[node name="ScoreLabel" type="Label" parent="CanvasLayer"]
+offset_left = 343.0
+offset_top = 3.0
+offset_right = 528.0
+offset_bottom = 72.0
+text = "0"
+label_settings = SubResource("LabelSettings_b5f6u")
+horizontal_alignment = 1
+
+[node name="Bird" parent="." instance=ExtResource("3_wp4xf")]
+
+[node name="Camera2D" type="Camera2D" parent="Bird"]
+limit_left = 0
+limit_top = 0
+limit_bottom = 768
+
+[node name="BoundaryLower" type="StaticBody2D" parent="."]
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="BoundaryLower"]
+shape = SubResource("WorldBoundaryShape2D_0ha60")
+
+[node name="BoundaryUpper" type="StaticBody2D" parent="."]
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="BoundaryUpper"]
+rotation = 3.1415927
+shape = SubResource("WorldBoundaryShape2D_4j5ol")
+
+[node name="PipeTimer" type="Timer" parent="."]
+wait_time = 1.6999999999999997
+
+[node name="RestartTimer" type="Timer" parent="."]
+
+[connection signal="pressed" from="CanvasLayer/RestartButton" to="." method="_on_restart_button_pressed"]
+[connection signal="died" from="Bird" to="." method="_on_bird_died"]
+[connection signal="timeout" from="PipeTimer" to="." method="_on_pipe_timer_timeout"]
+[connection signal="timeout" from="RestartTimer" to="." method="_on_restart_timer_timeout"]
